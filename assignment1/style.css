@@ -1,0 +1,108 @@
+/* ===== Page ===== */
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: linear-gradient(to bottom, #4facfe, #a6d8ff);
+  min-height: 100vh;
+  margin: 0;
+  padding: 30px;
+  color: #333;
+  text-align: center;
+}
+
+h1,
+h2 {
+  color: white;
+}
+
+/* ===== Search bar ===== */
+body > input,
+body > button {
+  font-size: 15px;
+  padding: 10px 14px;
+  margin: 3px;
+  border: none;
+  border-radius: 8px;
+}
+
+input {
+  width: 260px;
+}
+
+button {
+  background-color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #e6f2ff;
+}
+
+/* ===== Recent searches ===== */
+#recent {
+  margin-top: 12px;
+  color: white;
+}
+
+.recentBtn {
+  padding: 5px 10px;
+  margin: 3px;
+  border: none;
+  border-radius: 15px;
+  font-size: 13px;
+}
+
+/* ===== Weather now ===== */
+#title {
+  margin-top: 25px;
+}
+
+#current {
+  display: inline-flex;
+  align-items: center;
+  gap: 15px;
+  padding: 5px 25px;
+  background-color: white;
+  border-radius: 12px;
+}
+
+#current:empty {
+  display: none;
+}
+
+#current p {
+  margin: 5px 0;
+}
+
+.big {
+  font-size: 50px;
+}
+
+/* ===== 7-day forecast ===== */
+#days {
+  margin-top: 20px;
+}
+
+.day {
+  display: inline-block;
+  vertical-align: top;
+  width: 140px;
+  margin: 6px;
+  padding: 10px;
+  background-color: white;
+  border-radius: 12px;
+  border-top: 6px solid gray;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.day p {
+  margin: 6px 0;
+}
+
+.emoji {
+  font-size: 32px;
+}
+
+/* Trip advice colors */
+.Good { border-top-color: #2ecc71; }
+.Okay { border-top-color: #f1c40f; }
+.Bad  { border-top-color: #e74c3c; }

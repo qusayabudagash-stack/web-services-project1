@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Trip Weather Planner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <h1>Trip Weather Planner</h1>
+
+  <!-- Search bar -->
+  <input type="text" id="city" placeholder="Enter city name" list="suggestions" oninput="showSuggestions()">
+  <datalist id="suggestions"></datalist>
+  <button onclick="searchCity()">Search</button>
+  <button onclick="useMyLocation()">📍 My location</button>
+  <button id="unitBtn" onclick="changeUnit()">°C</button>
+
+  <!-- Recent searches -->
+  <div id="recent"></div>
+
+  <!-- Results (filled by app.js) -->
+  <h2 id="title"></h2>
+  <div id="current"></div>
+  <div id="days"></div>
+
+  <script src="app.js"></script>
+
+</body>
+</html>

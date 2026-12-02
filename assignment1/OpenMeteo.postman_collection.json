@@ -1,0 +1,15 @@
+{
+  "info": { "name": "Open-Meteo – Project 1 Demo", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "item": [
+    { "name": "1. Search city (Geocoding)", "request": { "method": "GET",
+      "url": "https://geocoding-api.open-meteo.com/v1/search?name=Ramallah&count=3&language=en" } },
+    { "name": "2. 7-day forecast (JSON)", "request": { "method": "GET",
+      "url": "https://api.open-meteo.com/v1/forecast?latitude=31.9&longitude=35.2&current=temperature_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto" } },
+    { "name": "3. Same forecast as CSV (different representation)", "request": { "method": "GET",
+      "url": "https://api.open-meteo.com/v1/forecast?latitude=31.9&longitude=35.2&daily=temperature_2m_max,temperature_2m_min&timezone=auto&format=csv" } },
+    { "name": "4. Fahrenheit + 3 days (query params flexibility)", "request": { "method": "GET",
+      "url": "https://api.open-meteo.com/v1/forecast?latitude=31.9&longitude=35.2&daily=temperature_2m_max&temperature_unit=fahrenheit&forecast_days=3&timezone=auto" } },
+    { "name": "5. Error example (missing latitude -> 400)", "request": { "method": "GET",
+      "url": "https://api.open-meteo.com/v1/forecast?longitude=35.2&daily=temperature_2m_max" } }
+  ]
+}
