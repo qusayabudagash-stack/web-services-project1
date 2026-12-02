@@ -1,16 +1,9 @@
-// ==========================================================
-//  Trip Weather Planner - app.js
-//  APIs:
-//    1. Open-Meteo Geocoding API  -> city name to coordinates
-//    2. Open-Meteo Forecast API   -> weather for coordinates
-//    3. BigDataCloud API          -> coordinates to city name
-// ==========================================================
+// Trip Weather Planner
 
 const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const FORECAST_URL  = "https://api.open-meteo.com/v1/forecast";
 const REVERSE_URL   = "https://api.bigdatacloud.net/data/reverse-geocode-client";
 
-// Elements on the page
 const cityInput   = document.getElementById("city");
 const suggestions = document.getElementById("suggestions");
 const unitBtn     = document.getElementById("unitBtn");
@@ -19,26 +12,20 @@ const title       = document.getElementById("title");
 const currentDiv  = document.getElementById("current");
 const daysDiv     = document.getElementById("days");
 
-// App state
-let places = [];          // cities from the suggestions list
-let currentPlace = null;  // the place shown right now
-let unit = "celsius";     // "celsius" or "fahrenheit"
+let places = [];
+let currentPlace = null;
+let unit = "celsius";
 
-// Show recent searches when the page opens
 showRecent();
 
+// ----- Search -----
 
-// ==========================================================
-//  1. SEARCH (Geocoding API)
-// ==========================================================
-
-// Runs every time the user types: shows up to 5 matching cities
+// Shows up to 5 matching cities while typing
 async function showSuggestions() {
   let text = cityInput.value.trim();
   if (text.length < 2) return;
 
   try {
-    // GET /v1/search?name=...&count=5
     let response = await fetch(GEOCODING_URL + "?name=" + encodeURIComponent(text) + "&count=5");
     let data = await response.json();
     places = data.results || [];
@@ -53,7 +40,6 @@ async function showSuggestions() {
   suggestions.innerHTML = options;
 }
 
-// Runs when the user clicks Search
 async function searchCity() {
   let city = cityInput.value.trim();
 
@@ -62,13 +48,11 @@ async function searchCity() {
     return;
   }
 
-  // If the user picked a city from the suggestions, use it
+  // Use the suggestion if the user picked one
   let place = places.find(p => placeName(p) == city);
 
-  // Otherwise ask the Geocoding API for the first match
   if (!place) {
     try {
-      // GET /v1/search?name=...&count=1
       let response = await fetch(GEOCODING_URL + "?name=" + encodeURIComponent(city) + "&count=1");
       let data = await response.json();
 
@@ -87,23 +71,19 @@ async function searchCity() {
   showWeather(place);
 }
 
-
-// ==========================================================
-//  2. MY LOCATION (browser GPS + BigDataCloud API)
-// ==========================================================
+// ----- My location -----
 
 function useMyLocation() {
   showMessage("Getting your location...");
 
   navigator.geolocation.getCurrentPosition(
-    // Success: we got the coordinates
     async function (position) {
       let lat = position.coords.latitude;
       let lon = position.coords.longitude;
 
       let place = { name: "Your location", latitude: lat, longitude: lon };
 
-      // Ask BigDataCloud for the city name of these coordinates
+      // Get the city name from the coordinates
       try {
         let response = await fetch(REVERSE_URL + "?latitude=" + lat + "&longitude=" + lon + "&localityLanguage=en");
         let data = await response.json();
@@ -112,26 +92,21 @@ function useMyLocation() {
         place.admin1  = data.principalSubdivision;
         place.country = data.countryName;
       } catch (error) {
-        // Keep "Your location" if this fails
+        // keep "Your location"
       }
 
       showWeather(place);
     },
 
-    // Error: location blocked or not available
     function () {
       showMessage("Could not get your location");
     },
 
-    // Stop waiting after 10 seconds
     { timeout: 10000 }
   );
 }
 
-
-// ==========================================================
-//  3. °C / °F BUTTON
-// ==========================================================
+// ----- °C / °F button -----
 
 function changeUnit() {
   if (unit == "celsius") {
@@ -142,22 +117,17 @@ function changeUnit() {
     unitBtn.innerText = "°C";
   }
 
-  // Same request again, only the temperature_unit parameter changes
   if (currentPlace) {
     showWeather(currentPlace);
   }
 }
 
-
-// ==========================================================
-//  4. SHOW THE WEATHER (Forecast API)
-// ==========================================================
+// ----- Show the weather -----
 
 async function showWeather(place) {
   currentPlace = place;
   showMessage("Loading...");
 
-  // GET /v1/forecast with query parameters
   let url = FORECAST_URL +
     "?latitude=" + place.latitude +
     "&longitude=" + place.longitude +
@@ -177,10 +147,8 @@ async function showWeather(place) {
 
   let symbol = (unit == "celsius") ? "°C" : "°F";
 
-  // City name
   title.innerText = placeName(place);
 
-  // Weather right now
   let now = data.current;
   currentDiv.innerHTML =
     "<span class='big'>" + getEmoji(now.weather_code, now.is_day) + "</span>" +
@@ -189,7 +157,6 @@ async function showWeather(place) {
       "<p>Wind: " + now.wind_speed_10m + " km/h</p>" +
     "</div>";
 
-  // 7-day forecast
   let daily = data.daily;
   let html = "";
 
@@ -214,14 +181,11 @@ async function showWeather(place) {
   daysDiv.innerHTML = html;
 }
 
-
-// ==========================================================
-//  5. HELPERS
-// ==========================================================
+// ----- Helpers -----
 
 // Good / Okay / Bad day for a trip
 function getTripAdvice(maxTemp, rainChance) {
-  // Our rule uses °C, so convert if the user picked °F
+  // convert to °C first
   if (unit == "fahrenheit") {
     maxTemp = (maxTemp - 32) * 5 / 9;
   }
@@ -238,7 +202,7 @@ function getDayName(date, i) {
   return d.toLocaleDateString("en", { weekday: "long" });
 }
 
-// Weather code from the API -> emoji (isDay: 1 = day, 0 = night)
+// Weather code -> emoji (isDay: 1 = day, 0 = night)
 function getEmoji(code, isDay) {
   if (code == 0 && isDay == 0) return "🌙";
   if (code <= 2 && isDay == 0) return "☁️🌙";
@@ -253,7 +217,6 @@ function getEmoji(code, isDay) {
   return "⛈️";
 }
 
-// "Ramallah, West Bank, Palestine"
 function placeName(place) {
   let name = place.name;
   if (place.admin1)  name += ", " + place.admin1;
@@ -261,23 +224,19 @@ function placeName(place) {
   return name;
 }
 
-// Show a message in the title and clear the old results
 function showMessage(text) {
   title.innerText = text;
   currentDiv.innerHTML = "";
   daysDiv.innerHTML = "";
 }
 
-
-// ==========================================================
-//  6. RECENT SEARCHES (saved in the browser)
-// ==========================================================
+// ----- Recent searches -----
 
 function getRecent() {
   return JSON.parse(localStorage.getItem("recent")) || [];
 }
 
-// Save a city at the start of the list (max 5, no duplicates)
+// Keeps the last 5 cities, no duplicates
 function saveRecent(place) {
   let recent = getRecent();
   recent = recent.filter(p => placeName(p) != placeName(place));
@@ -288,7 +247,6 @@ function saveRecent(place) {
   showRecent();
 }
 
-// Show the recent searches as buttons
 function showRecent() {
   let recent = getRecent();
   if (recent.length == 0) return;
